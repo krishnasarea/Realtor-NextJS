@@ -1,0 +1,268 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = "file:./dev.db"
+}
+
+model Type {
+  id           Int      @id @default(autoincrement())
+  system_lable String
+  system_name  String   @unique
+  isDelete     Int?     @default(0)
+  created_at   DateTime @default(now())
+  updated_at   DateTime @updatedAt
+
+  commissions Commission[]
+}
+
+model Role {
+  id          Int      @id @default(autoincrement())
+  system_lable String   @unique
+  sort_order  Int      @default(0)
+  created_at  DateTime @default(now())
+  updated_at  DateTime @updatedAt
+
+  tasks TaskTemplateItem[]
+}
+
+model DynamicDate {
+  id         Int      @id @default(autoincrement())
+  title      String   @unique
+  show       Boolean  @default(true)
+  sort_order Int      @default(0)
+  created_at DateTime @default(now())
+  updated_at DateTime @updatedAt
+
+  tasks TaskTemplateItem[]
+}
+
+model Status {
+  id           Int      @id @default(autoincrement())
+  system_lable String   @unique
+  sort_order   Int      @default(0)
+  created_at   DateTime @default(now())
+  updated_at   DateTime @updatedAt
+}
+
+model EmailTemplate {
+  id            Int      @id @default(autoincrement())
+  title         String
+  email_subject String
+  email_body    String
+  is_bcc        Boolean  @default(false)
+  is_auto       Boolean  @default(false)
+  sort_order    Int      @default(0)
+  created_at    DateTime @default(now())
+  updated_at    DateTime @updatedAt
+
+  tasks TaskTemplateItem[]
+}
+
+model EmailConfig {
+  id          Int      @id @default(autoincrement())
+  smtp_server String
+  port        Int
+  username    String
+  password    String
+  encryption  String
+  is_active   Boolean  @default(false)
+  created_at  DateTime @default(now())
+  updated_at  DateTime @updatedAt
+}
+
+model Signature {
+  id         Int      @id @default(autoincrement())
+  title      String
+  content    String
+  is_default Boolean  @default(false)
+  created_at DateTime @default(now())
+  updated_at DateTime @updatedAt
+}
+
+model TaskTemplate {
+  id            Int      @id @default(autoincrement())
+  template_name String
+  created_at    DateTime @default(now())
+  updated_at    DateTime @updatedAt
+
+  tasks TaskTemplateItem[]
+}
+
+model TaskTemplateItem {
+  id               Int           @id @default(autoincrement())
+  template_id      Int
+  task_name        String
+  mail_template_id Int?
+  assign_to_role_id Int?
+  due_date_id      Int?
+  sort_order       Int           @default(0)
+  created_at       DateTime      @default(now())
+  updated_at       DateTime      @updatedAt
+
+  template     TaskTemplate @relation(fields: [template_id], references: [id], onDelete: Cascade)
+  mailTemplate EmailTemplate? @relation(fields: [mail_template_id], references: [id])
+  role         Role?         @relation(fields: [assign_to_role_id], references: [id])
+  dueDate      DynamicDate?  @relation(fields: [due_date_id], references: [id])
+}
+
+model Commission {
+  id                   Int      @id @default(autoincrement())
+  year                 Int
+  checklist_id         Int?
+  type_id              Int?
+  property_id          Int?
+  property             String?
+  type                 String?
+  commissionable_price Float?
+  percentage           Float?
+  commission_amount    Float?
+  commission_received  Float?
+  flat_fees_percent    Float?
+  flat_fees_amount     Float?
+  flat_fees_received   Float?
+  to_client_percent    Float?
+  to_client_amount     Float?
+  total_gifts2buyer    Float?
+  referral_bonus       Float?
+  to_agent_percent     Float?
+  to_agent_amount      Float?
+  balance_to_client    Float?
+  loan_officer         String?
+  loan_amount_percent  Float?
+  loan_amount_value    Float?
+  final_agent_commission Float?
+  google_review_client Boolean  @default(false)
+  google_review_spouse Boolean  @default(false)
+  zillow_review_client Boolean  @default(false)
+  zillow_review_spouse Boolean  @default(false)
+  is_settled           Boolean  @default(false)
+  created_at           DateTime @default(now())
+  updated_at           DateTime @updatedAt
+
+  typeRef  Type?     @relation(fields: [type_id], references: [id])
+  checklist Checklist? @relation(fields: [checklist_id], references: [id])
+  propertyRef Property? @relation(fields: [property_id], references: [id])
+  expenses CommissionExpense[]
+}
+
+model CommissionExpense {
+  id            Int      @id @default(autoincrement())
+  commission_id Int
+  taxable       Boolean  @default(false)
+  expense_date  DateTime?
+  description   String?
+  amount        Float?
+  paid_thru     String?
+  used_at       String?
+  created_at    DateTime @default(now())
+  updated_at    DateTime @updatedAt
+
+  commission Commission @relation(fields: [commission_id], references: [id], onDelete: Cascade)
+}
+
+model Checklist {
+  id             Int      @id @default(autoincrement())
+  checklist_name String   @unique
+  created_at     DateTime @default(now())
+  updated_at     DateTime @updatedAt
+
+  commissions Commission[]
+}
+
+model Contact {
+  id          Int      @id @default(autoincrement())
+  role        String?
+  relation    String?
+  refered_by  String?
+  source      String?
+  first_name  String?
+  middel_name String?
+  last_name   String?
+  email       String?
+  mobile      String?
+  company     String?
+  title       String?
+  website     String?
+  home        String?
+  office      String?
+  fax         String?
+  boa         String?
+  dob         DateTime?
+  anniversary DateTime?
+  custom      String?
+  rel_first_name  String?
+  rel_middel_name String?
+  rel_last_name   String?
+  rel_email       String?
+  rel_mobile      String?
+  custom_one      String?
+  custom_two      String?
+  address     String?
+  created_at  DateTime @default(now())
+  updated_at  DateTime @updatedAt
+
+  more_detail ContactMoreDetail?
+}
+
+model ContactMoreDetail {
+  id          Int      @id @default(autoincrement())
+  contact_id  Int      @unique
+  price_range String?
+  type        String?
+  beds        String?
+  baths       String?
+  age         String?
+  urgency     String?
+  notes       String?
+  east        Boolean  @default(false)
+  west        Boolean  @default(false)
+  south       Boolean  @default(false)
+  north       Boolean  @default(false)
+  created_at  DateTime @default(now())
+  updated_at  DateTime @updatedAt
+
+  contact Contact @relation(fields: [contact_id], references: [id], onDelete: Cascade)
+}
+
+model Property {
+  id               Int      @id @default(autoincrement())
+  property_name    String   @unique
+  property_address String
+  price            Float?
+  created_at       DateTime @default(now())
+  updated_at       DateTime @updatedAt
+
+  commissions Commission[]
+}
+
+model Transaction {
+  id         Int      @id @default(autoincrement())
+  type       String
+  amount     Float
+  created_at DateTime @default(now())
+  updated_at DateTime @updatedAt
+}
+
+model Tool {
+  id         Int      @id @default(autoincrement())
+  name       String
+  status     String   @default("available")
+  created_at DateTime @default(now())
+  updated_at DateTime @updatedAt
+}
+
+model Vendor {
+  id         Int      @id @default(autoincrement())
+  name       String
+  service    String?
+  email      String?
+  phone      String?
+  created_at DateTime @default(now())
+  updated_at DateTime @updatedAt
+}
